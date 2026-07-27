@@ -17,6 +17,21 @@ Calcul de `e^x` en `f32`, sans `libm`, pour cibles `no_std`.
 3. **Recomposition par `2^k`** via manipulation directe de l'exposant
    IEEE 754 du résultat  pas de boucle, pas de `powi`.
 
+## Installation
+
+Ajoutez la dépendance à votre projet avec Cargo :
+
+```bash
+cargo add embedded-exp-f32
+```
+
+Ou ajoutez-la manuellement dans votre fichier Cargo.toml :
+
+```toml
+[dependencies]
+embedded-exp-f32 = "0.1.1"
+```
+
 ## Utilisation
 
 ```rust
