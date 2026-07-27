@@ -1,5 +1,4 @@
-[dependencies]
-# Aucune dépendance : uniquement core, comme embedded-trig-f32.
+
 # embedded-exp-f32
 
 [![crates.io](https://img.shields.io/crates/v/embedded-exp-f32.svg)](https://crates.io/crates/embedded-exp-f32)
@@ -31,7 +30,7 @@ let y = exp_f32(1.0); // ≈ std::f32::consts::E
 | Feature     | Effet                                                                 |
 |-------------|------------------------------------------------------------------------|
 | *(aucune)*  | Vérifications NaN / overflow / underflow explicites (par défaut)      |
-| `fast-path` | Saute ces vérifications — à activer seulement si `x` est déjà borné   |
+| `fast-path` | Saute ces vérifications  à activer seulement si `x` est déjà borné   |
 
 ## Limites
 
