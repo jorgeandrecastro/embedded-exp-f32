@@ -6,33 +6,33 @@
 [![docs.rs](https://docs.rs/embedded-exp-f32/badge.svg)](https://docs.rs/embedded-exp-f32)
 [![License: GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
 
-Calcul de `e^x` en `f32`, sans `libm`, pour cibles `no_std`.
+Computes `e^x` in `f32`, without `libm`, for `no_std` targets.
 
-## Méthode
+## Method
 
-1. **Réduction d'intervalle de Cody-Waite** : `x = k * ln(2) + r`, avec `r`
-   ramené dans `[-ln(2)/2, ln(2)/2]`.
-2. **Approximation de Padé (2,2)** de `e^r` sur cet intervalle réduit
-   (erreur relative < 1e-7 sur l'intervalle réduit).
-3. **Recomposition par `2^k`** via manipulation directe de l'exposant
-   IEEE 754 du résultat  pas de boucle, pas de `powi`.
+1. **Cody-Waite range reduction**: `x = k * ln(2) + r`, with `r`
+   reduced to `[-ln(2)/2, ln(2)/2]`.
+2. **(2,2) Padé approximation** of `e^r` over the reduced range
+   (relative error < 1e-7 over the reduced range).
+3. **Reconstruction by `2^k`** through direct manipulation of the
+   IEEE 754 exponent of the result: no loop, no `powi`.
 
 ## Installation
 
-Ajoutez la dépendance à votre projet avec Cargo :
+Add the dependency to your project with Cargo:
 
 ```bash
 cargo add embedded-exp-f32
 ```
 
-Ou ajoutez-la manuellement dans votre fichier Cargo.toml :
+Or add it manually to your `Cargo.toml` file:
 
 ```toml
 [dependencies]
-embedded-exp-f32 = "0.1.1"
+embedded-exp-f32 = "0.2"
 ```
 
-## Utilisation
+## Usage
 
 ```rust
 use embedded_exp_f32::exp_f32;
@@ -42,18 +42,18 @@ let y = exp_f32(1.0); // ≈ std::f32::consts::E
 
 ## Features
 
-| Feature     | Effet                                                                 |
-|-------------|------------------------------------------------------------------------|
-| *(aucune)*  | Vérifications NaN / overflow / underflow explicites (par défaut)      |
-| `fast-path` | Saute ces vérifications  à activer seulement si `x` est déjà borné   |
+| Feature     | Effect                                                              |
+|-------------|---------------------------------------------------------------------|
+| *(none)*    | Explicit NaN / overflow / underflow checks (default)               |
+| `fast-path` | Skips those checks; enable only when `x` is already within bounds |
 
-## Limites
+## Limits
 
-- Entrée `x <= -87.33654` → retourne `0.0`
-- Entrée `x >= 88.72284` → retourne `f32::INFINITY`
-- Erreur relative < 1e-5 sur tout l'intervalle représentable en `f32`
+- Input `x <= -87.33654` → returns `0.0`
+- Input `x >= 88.72284` → returns `f32::INFINITY`
+- Relative error < 1e-5 across the full `f32` representable range
 
-## Licence
+## License
 
 GPL-2.0-or-later
 

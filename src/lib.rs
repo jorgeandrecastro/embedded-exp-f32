@@ -2,25 +2,25 @@
 // GPL-2.0-or-later
 
 #![no_std]
-//! Calcul de `e^x` en `f32`, sans `libm`, pour cibles `no_std`.
+//! Computes `e^x` in `f32`, without `libm`, for `no_std` targets.
 //!
-//! # Méthode
-//! 1. Réduction d'intervalle de Cody-Waite : `x = k * ln(2) + r`, avec `r`
-//!    dans `[-ln(2)/2, ln(2)/2]`.
-//! 2. Approximation de Padé (2,2) de `e^r` sur cet intervalle réduit.
-//! 3. Recomposition par multiplication par `2^k`, obtenue en manipulant
-//!    directement l'exposant IEEE 754 du résultat (pas de boucle, pas de
+//! # Method
+//! 1. Cody-Waite range reduction: `x = k * ln(2) + r`, with `r`
+//!    in `[-ln(2)/2, ln(2)/2]`.
+//! 2. (2,2) Padé approximation of `e^r` over the reduced range.
+//! 3. Reconstruction by multiplication by `2^k`, obtained by directly
+//!    manipulating the IEEE 754 exponent of the result (no loop, no
 //!    `powi`).
 //!
-//! Activer la feature `fast-path` pour sauter les vérifications NaN /
-//! overflow / underflow explicites, si l'appelant garantit déjà que `x`
-//! est dans un intervalle sûr (par ex. après un clamp en amont).
+//! Enable the `fast-path` feature to skip explicit NaN / overflow /
+//! underflow checks when the caller already guarantees that `x` is in a
+//! safe range (for example, after an upstream clamp).
 
-/// Calcule `e^x` en `f32` sans `libm`.
+/// Computes `e^x` in `f32` without `libm`.
 pub fn exp_f32(x: f32) -> f32 {
     #[cfg(not(feature = "fast-path"))]
     {
-        // 1. Cas particuliers et limites IEEE 754
+        // 1. Special cases and IEEE 754 boundaries
         if x.is_nan() {
             return f32::NAN;
         }
@@ -32,11 +32,11 @@ pub fn exp_f32(x: f32) -> f32 {
         }
     }
 
-    // 2. Réduction d'intervalle par Cody-Waite : x = k * ln(2) + r
+    // 2. Cody-Waite range reduction: x = k * ln(2) + r
     // k = round(x / ln(2))
     const LOG2_E: f32 = 1.4426950408889634; // 1 / ln(2)
 
-    // Arrondi explicite et propre sans float magic instable
+    // Explicit, stable rounding without unstable floating-point tricks
     let k = if x >= 0.0 {
         (x * LOG2_E + 0.5) as i32
     } else {
@@ -44,17 +44,17 @@ pub fn exp_f32(x: f32) -> f32 {
     };
     let k_f = k as f32;
 
-    // Découpage de ln(2) en deux constantes exactes en float (réduction Cody-Waite)
+    // Split ln(2) into two exact floating-point constants (Cody-Waite reduction)
     const C1: f32 = 0.693145751953125; // 0x3f317200
     const C2: f32 = 1.428606765330187e-6; // 0x35bfbe8e
     let r = x - k_f * C1 - k_f * C2;
 
-    // 3. Approximation de Padé (2,2) pour e^r = 1 + 2*r / (2 - r + r^2/6)
-    // Minimise l'erreur relative à moins de 1e-7 sur l'intervalle [-ln2/2, ln2/2]
+    // 3. (2,2) Padé approximation for e^r = 1 + 2*r / (2 - r + r^2/6)
+    // Minimizes relative error to less than 1e-7 over [-ln2/2, ln2/2]
     let r2 = r * r;
     let exp_r = 1.0 + (2.0 * r) / (2.0 - r + r2 * (1.0 / 6.0));
 
-    // 4. Multiplication par 2^k via modification directe de l'exposant IEEE 754
+    // 4. Multiply by 2^k by directly modifying the IEEE 754 exponent
     scale_by_power_of_two(exp_r, k)
 }
 
@@ -64,7 +64,7 @@ fn scale_by_power_of_two(val: f32, k: i32) -> f32 {
     let old_exp = ((bits >> 23) & 0xFF) as i32;
     let new_exp = old_exp + k;
     if new_exp <= 0 {
-        // Pour les nombres très proches de la limite d'underflow
+        // For values very close to the underflow boundary
         let scale = f32::from_bits(((127 + k) as u32) << 23);
         val * scale
     } else if new_exp >= 255 {
@@ -110,7 +110,7 @@ mod robustness_tests {
             };
             assert!(
                 rel_error < 1e-5,
-                "Échec à x = {}: got = {}, expected = {}, rel_error = {}",
+                "Failure at x = {}: got = {}, expected = {}, rel_error = {}",
                 x,
                 got,
                 expected,
@@ -148,7 +148,7 @@ mod robustness_tests {
             let current = exp_f32(x);
             assert!(
                 current >= prev,
-                "Perte de monotonie à x = {}: prev = {}, current = {}",
+                "Monotonicity lost at x = {}: prev = {}, current = {}",
                 x,
                 current,
                 prev

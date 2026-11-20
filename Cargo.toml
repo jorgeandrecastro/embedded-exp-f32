@@ -2,11 +2,11 @@
 # GPL-2.0-or-later
 [package]
 name = "embedded-exp-f32"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 authors = ["Jorge Andre Castro <georgeandrec@gmail.com>"]
 license = "GPL-2.0-or-later"
-description = "Approximation rapide et précise de e^x en f32, sans libm, pour cibles no_std"
+description = "Fast and accurate approximation of e^x in f32, without libm, for no_std targets"
 keywords = ["no_std", "embedded", "math", "exponential", "f32"]
 categories = ["no-std", "embedded", "algorithms"]
 repository = "https://github.com/jorgeandrecastro/embedded-exp-f32"
@@ -27,13 +27,13 @@ name = "basic_usage"
 path = "examples/basic_usage.rs"
 
 [features]
-# Aucune feature nécessaire pour l'instant : exp_f32 ne dépend que de core
-# et est donc toujours disponible, comme BinaryDecoder chez drew-connect.
+# No features are currently required: exp_f32 depends only on core,
+# so it is always available.
 default = []
 
-# Variante « rapide » : saute les vérifications NaN / overflow / underflow
-# explicites (à activer uniquement si l'entrée est déjà garantie dans un
-# intervalle sûr, ex. après un clamp en amont).
+# Fast variant: skips explicit NaN / overflow / underflow checks.
+# Enable only when the input is already guaranteed to be within a safe
+# range, for example after an upstream clamp.
 fast-path = []
 
 

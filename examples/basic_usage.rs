@@ -1,6 +1,6 @@
-//! Exemple minimal : calcule quelques valeurs de e^x et compare à std.
+//! Minimal example: computes several e^x values and compares them with std.
 //!
-//! Lancer avec : `cargo run --example basic_usage`
+//! Run with: `cargo run --example basic_usage`
 
 use embedded_exp_f32::exp_f32;
 
