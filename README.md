@@ -4,7 +4,8 @@
 [![crates.io](https://img.shields.io/crates/v/embedded-exp-f32.svg)](https://crates.io/crates/embedded-exp-f32)
 [![Downloads](https://img.shields.io/crates/d/embedded-exp-f32.svg)](https://crates.io/crates/embedded-exp-f32)
 [![docs.rs](https://docs.rs/embedded-exp-f32/badge.svg)](https://docs.rs/embedded-exp-f32)
-[![License: GPL v2+](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20or%20Apache--2.0-blue.svg)](https://opensource.org/licenses/MIT)
+
 
 Computes `e^x` in `f32`, without `libm`, for `no_std` targets.
 
@@ -53,8 +54,16 @@ let y = exp_f32(1.0); // ≈ std::f32::consts::E
 - Input `x >= 88.72284` → returns `f32::INFINITY`
 - Relative error < 1e-5 across the full `f32` representable range
 
-## License
+## 🛡️ License
 
-GPL-2.0-or-later
+Licensed under either of:
 
-##  Copyright (C) 2026 Jorge Andre Castro
+    MIT license (http://opensource.org/licenses/MIT)
+
+    Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+
+at your option.
+
+## 🦅 About
+
+Developed by Jorge Andre Castro.
